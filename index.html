@@ -1,0 +1,1677 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Agentic Commerce Tech Assessment — Owned Channel Framework (v2.2)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#111b2e;
+      --panel2:#0f172a;
+      --text:#e6edf7;
+      --muted:#a8b3c7;
+      --line:#223252;
+      --accent:#7dd3fc;
+      --good:#34d399;
+      --warn:#fbbf24;
+      --bad:#fb7185;
+      --chip:#172544;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family:var(--sans);
+      background: radial-gradient(1200px 900px at 20% 0%, #122044 0%, var(--bg) 55%) fixed;
+      color:var(--text);
+    }
+    a{ color:var(--accent); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+    header{
+      padding:28px 22px 14px 22px;
+      max-width:1200px; margin:0 auto;
+    }
+    .title-row{ display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+    h1{ margin:0; font-size:22px; letter-spacing:.2px; }
+    .subtitle{ margin:6px 0 0 0; color:var(--muted); line-height:1.45; max-width:900px; }
+    .badges{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .badge{
+      display:inline-flex; gap:8px; align-items:center;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      padding:8px 10px; border-radius:999px;
+      font-size:12px; color:var(--muted);
+    }
+    .badge b{ color:var(--text); font-weight:650; }
+    main{ max-width:1200px; margin:0 auto; padding: 0 22px 28px 22px; }
+    .grid{
+      display:grid; grid-template-columns: 1.2fr .8fr; gap:14px;
+    }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .panel-head{
+      padding:14px 14px 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.08);
+      display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+    }
+    .panel-head h2{ margin:0; font-size:14px; letter-spacing:.2px; }
+    .panel-head .hint{ color:var(--muted); font-size:12px; margin-top:4px; }
+    .panel-body{ padding:14px; }
+    .tabs{ display:flex; gap:8px; flex-wrap:wrap; }
+    .tab{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding:8px 10px;
+      border-radius: 999px;
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab[aria-selected="true"]{
+      border-color: rgba(125,211,252,.45);
+      box-shadow: 0 0 0 3px rgba(125,211,252,.10) inset;
+    }
+    .controls{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .input{
+      flex:1; min-width:240px;
+      display:flex; gap:8px; align-items:center;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 12px;
+      padding:10px 10px;
+    }
+    .input input{
+      width:100%;
+      border:0; outline:0;
+      background:transparent;
+      color:var(--text);
+      font-size:13px;
+    }
+    .toggle{
+      display:flex; gap:8px; align-items:center;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 12px;
+      padding:10px 10px;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .toggle input{ accent-color: var(--accent); }
+    .btn{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding:10px 10px;
+      border-radius: 12px;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .btn:hover{ border-color: rgba(255,255,255,.22); }
+    .btn.primary{
+      border-color: rgba(125,211,252,.45);
+      box-shadow: 0 0 0 3px rgba(125,211,252,.10) inset;
+    }
+    .btn.danger{
+      border-color: rgba(251,113,133,.45);
+      box-shadow: 0 0 0 3px rgba(251,113,133,.10) inset;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px; border-radius:999px;
+      background: rgba(125,211,252,.10);
+      border: 1px solid rgba(125,211,252,.22);
+      color: var(--text);
+      font-size:12px;
+    }
+    .pill.muted{
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+    }
+    .pill.good{ background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.24); }
+    .pill.warn{ background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.24); }
+    .pill.bad{  background: rgba(251,113,133,.12); border-color: rgba(251,113,133,.24); }
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 700px){ .kpi{ grid-template-columns: 1fr; } }
+    .kpi-card{
+      background: rgba(0,0,0,.16);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi-card .label{ color:var(--muted); font-size:12px; }
+    .kpi-card .value{ font-size:18px; margin-top:4px; font-weight:700; letter-spacing:.2px; }
+    .list{ display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+    details.card{
+      border-radius: 16px;
+      background: rgba(0,0,0,.15);
+      border: 1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+    }
+    details.card > summary{
+      cursor:pointer;
+      list-style:none;
+      padding: 12px 12px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      border-bottom: 1px solid transparent;
+    }
+    details.card[open] > summary{
+      border-bottom-color: rgba(255,255,255,.10);
+      background: rgba(0,0,0,.12);
+    }
+    summary::-webkit-details-marker{ display:none; }
+    .sum-left{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .sum-title{ font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sum-desc{ color:var(--muted); font-size:12px; line-height:1.4; }
+    .sum-right{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .card-body{ padding: 12px; }
+    .row{
+      display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+    }
+    @media (max-width: 860px){ .row{ grid-template-columns: 1fr; } }
+    .section{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .section h3{ margin:0 0 8px 0; font-size:12px; color:var(--muted); font-weight:650; letter-spacing:.2px; }
+    .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+    .chip{
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.10);
+      padding: 6px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text);
+      cursor:pointer;
+    }
+    .chip:hover{ border-color: rgba(255,255,255,.20); }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+      margin-top:8px;
+      overflow:hidden;
+      border-radius: 12px;
+    }
+    th, td{
+      text-align:left;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      padding:10px 10px;
+      vertical-align:top;
+    }
+    th{
+      color:var(--muted);
+      font-weight:650;
+      background: rgba(0,0,0,.16);
+    }
+    tr:hover td{ background: rgba(255,255,255,.03); }
+    .mono{ font-family: var(--mono); }
+    .small{ font-size:12px; color:var(--muted); line-height:1.45; }
+    .two-col{
+      display:grid; grid-template-columns: 1fr 1fr; gap:10px;
+    }
+    @media (max-width: 980px){ .two-col{ grid-template-columns: 1fr; } }
+    .textarea{
+      width:100%;
+      height: 240px;
+      resize: vertical;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      padding:10px;
+      font-family: var(--mono);
+      font-size:12px;
+      line-height:1.4;
+      outline:none;
+    }
+    .textarea:focus{ box-shadow: 0 0 0 3px rgba(125,211,252,.10); border-color: rgba(125,211,252,.35); }
+    .hr{ height:1px; background: rgba(255,255,255,.10); margin:12px 0; }
+    .footer-note{ margin-top:14px; color:var(--muted); font-size:12px; line-height:1.45; }
+    .toast{
+      position: fixed;
+      left: 16px; bottom: 16px;
+      background: rgba(0,0,0,.70);
+      border:1px solid rgba(255,255,255,.12);
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      display:none;
+      max-width: 440px;
+      z-index: 1000;
+    }
+    .toast.show{ display:block; }
+    .mutedline{ color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-row">
+      <h1>Agentic Commerce Tech Assessment — Owned Channel Framework</h1>
+      <span class="pill muted mono" id="pillVersion">v—</span>
+    </div>
+    <p class="subtitle" id="metaDesc"></p>
+    <div class="badges" id="metaBadges"></div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- LEFT: Primary content -->
+      <section class="panel" aria-label="Framework viewer">
+        <div class="panel-head">
+          <div>
+            <h2>Framework Viewer</h2>
+            <div class="hint">Explore domains, criteria, signals, and scoring logic. Use search and filters to focus discussions with stakeholders.</div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Viewer tabs">
+            <button class="tab" role="tab" aria-selected="true" data-tab="domains">Domains</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="signals">Signals</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="contexts">Execution Contexts</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="json">JSON</button>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <div class="controls">
+            <div class="input" title="Search domains, criteria, signals, strategies">
+              <span class="mutedline">Search</span>
+              <input id="search" type="search" placeholder="e.g., schema, captcha, guest checkout, threshold, tx." />
+            </div>
+            <label class="toggle" title="Show only items that reference required signals (domain-level required_signals).">
+              <input type="checkbox" id="onlyRequired" />
+              Only required signals
+            </label>
+            <label class="toggle" title="Hide scoring details and show only the high-level framework.">
+              <input type="checkbox" id="compactMode" />
+              Compact view
+            </label>
+            <button class="btn" id="expandAll">Expand all</button>
+            <button class="btn" id="collapseAll">Collapse all</button>
+          </div>
+
+          <div id="tab_domains"></div>
+          <div id="tab_signals" style="display:none;"></div>
+          <div id="tab_contexts" style="display:none;"></div>
+          <div id="tab_json" style="display:none;"></div>
+
+          <div class="footer-note">
+            Notes:
+            <ul>
+              <li>This page is dependency-free (single HTML file) and can be shared with clients as a static artifact.</li>
+              <li>Weight validation highlights internal normalization issues (e.g., criteria weights not summing to 1.0) to support governance discussions.</li>
+              <li>The scoring simulator is illustrative and follows the scoring strategies described in the framework.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Summary + Simulator -->
+      <aside class="panel" aria-label="Summary and scoring simulator">
+        <div class="panel-head">
+          <div>
+            <h2>Summary & Simulator</h2>
+            <div class="hint">Validate weights and optionally simulate scores with a signal payload.</div>
+          </div>
+        </div>
+        <div class="panel-body" id="summaryPanel">
+          <div class="kpi" id="kpis"></div>
+
+          <div class="hr"></div>
+
+          <div class="section">
+            <h3>Scoring simulator (optional)</h3>
+            <div class="small">
+              Provide a JSON object of signal values (key = signal id). Supported value types:
+              booleans (<span class="mono">true/false</span>), numbers (<span class="mono">0..1</span> for ratios), and strings for enums.
+            </div>
+            <div style="margin-top:10px;">
+              <textarea class="textarea" id="signalInput" spellcheck="false">{
+  "tech.robots.permissive": "allow",
+  "tech.manifest.coverage": 0.6,
+  "tech.sitemap.health": 0.85,
+  "tech.access.restriction.present": false,
+
+  "schema.overall.coverage": 0.7,
+  "schema.overall.completeness": 0.6,
+  "schema.overall.correctness": 0.8,
+  "schema.overall.score": 0.68,
+  "schema.best_practice.overall": 0.55,
+
+  "access.consent.clicks": 1,
+  "access.captcha.frequency": 0.05,
+  "access.headless.blocked": false,
+
+  "dom.semantic.clickables_ratio": 0.6,
+  "content.text_density": 0.35,
+  "dom.input.label_ratio": 0.7,
+  "dom.overlay.interference_ratio": 0.15,
+  "content.media.transcripts_present": true,
+  "content.usp.frequency": 0.4,
+
+  "nav.dead_ends.count": 0,
+  "nav.loop.count": 1,
+  "nav.search.success": true,
+
+  "tx.guest_checkout.available": true,
+  "tx.cart.persistence": true,
+  "tx.price.final_visible": true,
+  "tx.payment.methods.count": 3,
+
+  "integrity.price.consistency": true,
+  "integrity.stock.status_type": "status_enum",
+  "policy.return.visible": true,
+  "trust.badges.frequency": 0.4,
+  "tx.shipping.cost_visible_early": true,
+
+  "schema.product.present": 0.7,
+  "schema.offer.complete": 0.55,
+  "schema.shipping.details.present": 0.4,
+  "schema.price.consistency.journey": true,
+  "schema.actionability.score": 0.35,
+  "schema.persistence.score": 0.6
+}</textarea>
+            </div>
+            <div class="controls" style="margin-top:10px;">
+              <button class="btn primary" id="runSim">Run simulation</button>
+              <button class="btn" id="clearSim">Clear</button>
+              <button class="btn" id="copyExample">Copy example payload</button>
+            </div>
+
+            <div id="simOutput" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="section">
+            <h3>Load / replace framework JSON</h3>
+            <div class="small">Paste a new framework JSON to re-render the page. Useful for versioning (v2.2 → v2.3) without changing the HTML.</div>
+            <div style="margin-top:10px;">
+              <textarea class="textarea" id="frameworkInput" spellcheck="false"></textarea>
+            </div>
+            <div class="controls" style="margin-top:10px;">
+              <button class="btn primary" id="loadFramework">Load framework</button>
+              <button class="btn" id="resetFramework">Reset to v2.2 default</button>
+              <button class="btn danger" id="downloadFramework">Download JSON</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ----------------------------
+    // Default framework (provided)
+    // ----------------------------
+    const DEFAULT_FRAMEWORK = {
+      "version": "v2.2",
+      "meta": {
+        "description": "Modular, signal-driven Agentic AI Readiness Framework with domain-isolated execution.",
+        "scoring_strategy": "weighted_sum",
+        "total_weight_target": 1.0,
+        "signal_protocol_version": "1.0"
+      },
+      "execution_contexts": {
+        "static_scan": { "collectors": ["static_scanner"] },
+        "agent_browser": { "collectors": ["agent_browser"] },
+        "schema_static": { "collectors": ["schema_page_collector"] },
+        "hybrid": { "collectors": ["static_scanner", "agent_browser"] }
+      },
+      "domains": {
+        "Technical & API Foundations": {
+          "weight": 0.15,
+          "execution_context": "static_scan",
+          "description": "Evaluates machine-readable endpoints and structured data availability without browser execution.",
+          "required_signals": [
+            "tech.robots.permissive",
+            "tech.manifest.coverage",
+            "tech.sitemap.health",
+            "tech.schema.coverage",
+            "tech.access.restriction.present"
+          ],
+          "criteria": {
+            "robots_permissiveness": {
+              "weight": 0.25,
+              "signal": "tech.robots.permissive",
+              "scoring": {
+                "strategy": "enum",
+                "mapping": { "allow": 5.0, "missing": 4.0, "block": 0.0 },
+                "explanation": "Robots.txt agent accessibility evaluation."
+              }
+            },
+            "well_known_manifests": {
+              "weight": 0.50,
+              "signal": "tech.manifest.coverage",
+              "scoring": { "strategy": "ratio", "explanation": "Detected standard API manifests." }
+            },
+            "sitemap_quality": {
+              "weight": 0.25,
+              "signal": "tech.sitemap.health",
+              "scoring": {
+                "strategy": "threshold",
+                "thresholds": [
+                  { "min": 0.8, "score": 5.0 },
+                  { "min": 0.1, "score": 3.0 }
+                ],
+                "default": { "score": 0.0 }
+              }
+            },
+            "access_restrictions": {
+              "weight": 0.25,
+              "signal": "tech.access.restriction.present",
+              "scoring": {
+                "strategy": "boolean",
+                "mapping": { "true": 0.0, "false": 5.0 },
+                "explanation": "Evaluates whether automated agents are blocked by access-control policies (HTTP 403) on critical pages."
+              }
+            }
+          }
+        },
+        "Schema Coverage & Compliance": {
+          "weight": 0.2,
+          "execution_context": "schema_static",
+          "description": "Validates JSON-LD coverage, correctness, and completeness across configured page types.",
+          "schema_target_config": "config/schema_targets.json",
+          "schema_expectation_config": "config/schema_expectations.json",
+          "required_signals": [
+            "schema.overall.coverage",
+            "schema.overall.completeness",
+            "schema.overall.correctness",
+            "schema.overall.score",
+            "schema.best_practice.required.coverage",
+            "schema.best_practice.recommended.coverage",
+            "schema.best_practice.violations.ratio",
+            "schema.best_practice.overall",
+            "schema.normative.violations.present"
+          ],
+          "criteria": {
+            "schema_coverage": {
+              "weight": 0.3,
+              "signal": "schema.overall.coverage",
+              "scoring": { "strategy": "ratio", "explanation": "Coverage of required schema types across configured page types" }
+            },
+            "schema_completeness": {
+              "weight": 0.25,
+              "signal": "schema.overall.completeness",
+              "scoring": { "strategy": "ratio", "explanation": "Presence of required fields for each schema type" }
+            },
+            "schema_correctness": {
+              "weight": 0.25,
+              "signal": "schema.overall.correctness",
+              "scoring": { "strategy": "ratio", "explanation": "Fields matching expected types and avoiding deprecated/unknown keys" }
+            },
+            "schema_overall_score": {
+              "weight": 0.2,
+              "signal": "schema.overall.score",
+              "scoring": { "strategy": "ratio", "explanation": "Weighted schema readiness across page types" }
+            },
+            "schema_best_practice_compliance": {
+              "weight": 0.25,
+              "signal": "schema.best_practice.overall",
+              "scoring": { "strategy": "ratio", "explanation": "Alignment with schema.org and agent-centric best practices" }
+            }
+          }
+        },
+        "Access Control & Compliance": {
+          "weight": 0.15,
+          "execution_context": "hybrid",
+          "description": "Measures legal and technical friction for agent entry.",
+          "required_signals": [
+            "access.consent.clicks",
+            "access.captcha.frequency",
+            "access.headless.blocked"
+          ],
+          "criteria": {
+            "cookie_consent_friction": {
+              "weight": 0.4,
+              "signal": "access.consent.clicks",
+              "scoring": {
+                "strategy": "threshold",
+                "thresholds": [
+                  { "max": 0, "score": 5.0 },
+                  { "max": 1, "score": 4.0 },
+                  { "max": 2, "score": 2.0 }
+                ],
+                "default": { "score": 1.0 }
+              }
+            },
+            "captcha_intrusiveness": {
+              "weight": 0.4,
+              "signal": "access.captcha.frequency",
+              "scoring": { "strategy": "invert_ratio", "explanation": "CAPTCHA interruptions relative to journey length." }
+            },
+            "user_agent_discrimination": {
+              "weight": 0.2,
+              "signal": "access.headless.blocked",
+              "scoring": { "strategy": "boolean", "value_true": 1.0, "value_false": 5.0 }
+            }
+          }
+        },
+        "Visual & Semantic Clarity": {
+          "weight": 0.2,
+          "execution_context": "agent_browser",
+          "description": "Evaluates how well an agent can interpret content and interact semantically.",
+          "required_signals": [
+            "dom.semantic.clickables_ratio",
+            "content.text_density",
+            "dom.input.label_ratio",
+            "dom.overlay.interference_ratio",
+            "content.media.transcripts_present",
+            "content.usp.frequency"
+          ],
+          "criteria": {
+            "semantic_interactivity": {
+              "weight": 0.25,
+              "signal": "dom.semantic.clickables_ratio",
+              "scoring": { "strategy": "ratio" }
+            },
+            "text_to_noise_ratio": {
+              "weight": 0.2,
+              "signal": "content.text_density",
+              "scoring": {
+                "strategy": "threshold",
+                "thresholds": [
+                  { "min": 0.5, "score": 5.0 },
+                  { "min": 0.2, "score": 3.0 }
+                ],
+                "default": { "score": 1.0 }
+              }
+            },
+            "input_field_labeling": {
+              "weight": 0.2,
+              "signal": "dom.input.label_ratio",
+              "scoring": { "strategy": "ratio" }
+            },
+            "visual_overlay_interference": {
+              "weight": 0.1,
+              "signal": "dom.overlay.interference_ratio",
+              "scoring": { "strategy": "invert_ratio" }
+            },
+            "media_alternatives": {
+              "weight": 0.1,
+              "signal": "content.media.transcripts_present",
+              "scoring": {
+                "strategy": "boolean",
+                "value_true": 5.0,
+                "value_false": 1.0,
+                "explanation": "Video/Audio content has accompanying transcripts or captions (Scorecard 6.2)."
+              }
+            },
+            "usp_detectability": {
+              "weight": 0.15,
+              "signal": "content.usp.frequency",
+              "scoring": { "strategy": "ratio" }
+            }
+          }
+        },
+        "Navigation & Resilience": {
+          "weight": 0.2,
+          "execution_context": "agent_browser",
+          "description": "Measures journey stability and search effectiveness.",
+          "required_signals": [
+            "nav.dead_ends.count",
+            "nav.loop.count",
+            "nav.search.success"
+          ],
+          "criteria": {
+            "navigation_dead_ends": {
+              "weight": 0.3,
+              "signal": "nav.dead_ends.count",
+              "scoring": {
+                "strategy": "threshold",
+                "thresholds": [
+                  { "max": 0, "score": 5.0 },
+                  { "max": 1, "score": 3.0 }
+                ],
+                "default": { "score": 1.0 }
+              }
+            },
+            "loop_detection": {
+              "weight": 0.3,
+              "signal": "nav.loop.count",
+              "scoring": {
+                "strategy": "threshold",
+                "thresholds": [
+                  { "max": 0, "score": 5.0 },
+                  { "max": 2, "score": 3.0 }
+                ],
+                "default": { "score": 1.0 }
+              }
+            },
+            "search_relevance": {
+              "weight": 0.4,
+              "signal": "nav.search.success",
+              "scoring": { "strategy": "boolean", "value_true": 5.0, "value_false": 1.0 }
+            }
+          }
+        },
+        "Transactional Feasibility": {
+          "weight": 0.2,
+          "execution_context": "agent_browser",
+          "description": "Evaluates whether an agent can complete a purchase without human intervention.",
+          "required_signals": [
+            "tx.guest_checkout.available",
+            "tx.cart.persistence",
+            "tx.price.final_visible",
+            "tx.payment.methods.count"
+          ],
+          "criteria": {
+            "guest_checkout_availability": {
+              "weight": 0.4,
+              "signal": "tx.guest_checkout.available",
+              "scoring": { "strategy": "boolean", "value_true": 5.0, "value_false": 0.0 }
+            },
+            "cart_persistence": {
+              "weight": 0.2,
+              "signal": "tx.cart.persistence",
+              "scoring": { "strategy": "boolean", "value_true": 5.0, "value_false": 1.0 }
+            },
+            "price_clarity_at_checkout": {
+              "weight": 0.2,
+              "signal": "tx.price.final_visible",
+              "scoring": { "strategy": "boolean", "value_true": 5.0, "value_false": 1.0 }
+            },
+            "payment_method_diversity": {
+              "weight": 0.2,
+              "signal": "tx.payment.methods.count",
+              "scoring": {
+                "strategy": "threshold",
+                "thresholds": [
+                  { "min": 4, "score": 5.0 },
+                  { "min": 2, "score": 3.0 }
+                ],
+                "default": { "score": 1.0 }
+              }
+            }
+          }
+        },
+        "Trust, Policy & Information Integrity": {
+          "weight": 0.1,
+          "execution_context": "hybrid",
+          "description": "Verifies that commercial information is consistent, transparent, and accompanied by essential trust and policy signals.",
+          "required_signals": [
+            "integrity.price.consistency",
+            "integrity.stock.status_type",
+            "policy.return.visible",
+            "trust.badges.frequency",
+            "tx.shipping.cost_visible_early"
+          ],
+          "criteria": {
+            "price_consistency": {
+              "weight": 0.2,
+              "signal": "integrity.price.consistency",
+              "scoring": {
+                "strategy": "boolean",
+                "value_true": 5.0,
+                "value_false": 1.0,
+                "explanation": "Price consistency between listing/search and product detail pages."
+              }
+            },
+            "stock_status_clarity": {
+              "weight": 0.2,
+              "signal": "integrity.stock.status_type",
+              "scoring": {
+                "strategy": "enum",
+                "mapping": {
+                  "exact_count": 5.0,
+                  "status_enum": 4.0,
+                  "ambiguous": 2.0,
+                  "missing": 1.0
+                },
+                "explanation": "Clarity of stock availability information."
+              }
+            },
+            "return_policy_visibility": {
+              "weight": 0.2,
+              "signal": "policy.return.visible",
+              "scoring": {
+                "strategy": "boolean",
+                "value_true": 5.0,
+                "value_false": 1.0,
+                "explanation": "Return policy clearly visible on PDP or footer."
+              }
+            },
+            "trust_marks_presence": {
+              "weight": 0.2,
+              "signal": "trust.badges.frequency",
+              "scoring": { "strategy": "ratio", "explanation": "Presence of recognized trust or certification marks during the journey." }
+            },
+            "early_shipping_estimate": {
+              "weight": 0.2,
+              "signal": "tx.shipping.cost_visible_early",
+              "scoring": {
+                "strategy": "boolean",
+                "value_true": 5.0,
+                "value_false": 1.0,
+                "explanation": "Shipping costs visible before checkout stage."
+              }
+            }
+          }
+        },
+        "Semantic & Schema Journey Integrity": {
+          "weight": 0.2,
+          "execution_context": "agent_browser",
+          "description": "Evaluates JSON-LD schema completeness, consistency, and actionability across the agent-driven customer journey.",
+          "required_signals": [
+            "schema.product.present",
+            "schema.offer.complete",
+            "schema.shipping.details.present",
+            "schema.price.consistency.journey",
+            "schema.actionability.score",
+            "schema.persistence.score"
+          ],
+          "criteria": {
+            "product_schema_presence": {
+              "weight": 0.25,
+              "signal": "schema.product.present",
+              "scoring": { "strategy": "ratio", "explanation": "Ratio of journey steps exposing Product entities." }
+            },
+            "offer_completeness": {
+              "weight": 0.2,
+              "signal": "schema.offer.complete",
+              "scoring": { "strategy": "ratio", "explanation": "Offers containing price, currency, and availability." }
+            },
+            "shipping_schema_visibility": {
+              "weight": 0.15,
+              "signal": "schema.shipping.details.present",
+              "scoring": { "strategy": "ratio", "explanation": "Shipping details present across steps." }
+            },
+            "price_consistency": {
+              "weight": 0.15,
+              "signal": "schema.price.consistency.journey",
+              "scoring": {
+                "strategy": "boolean",
+                "value_true": 5.0,
+                "value_false": 1.0,
+                "explanation": "Prices remain consistent from PDP to cart/checkout."
+              }
+            },
+            "schema_actionability": {
+              "weight": 0.15,
+              "signal": "schema.actionability.score",
+              "scoring": {
+                "strategy": "ratio",
+                "explanation": "Presence of actionable schema affordances (potentialAction, searchAction)."
+              }
+            },
+            "schema_persistence": {
+              "weight": 0.1,
+              "signal": "schema.persistence.score",
+              "scoring": { "strategy": "ratio", "explanation": "Consistency of identifiers (sku, gtin, @id) across journey." }
+            }
+          }
+        }
+      },
+      "coverage": { "signals_expected": "auto", "signals_received": "auto", "coverage_ratio": "computed" }
+    };
+
+    // ----------------------------
+    // State
+    // ----------------------------
+    let framework = structuredClone(DEFAULT_FRAMEWORK);
+
+    // ----------------------------
+    // Utilities
+    // ----------------------------
+    const $ = (id) => document.getElementById(id);
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const fmt = (n, digits=2) => (typeof n === 'number' && isFinite(n)) ? n.toFixed(digits) : String(n);
+    const escapeHtml = (s) => String(s)
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+
+    function toast(msg){
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      window.clearTimeout(toast._timer);
+      toast._timer = window.setTimeout(()=>t.classList.remove("show"), 2600);
+    }
+
+    function sum(arr){ return arr.reduce((a,b)=>a+(Number(b)||0),0); }
+
+    function pillForStatus(kind, label){
+      const cls = kind === "good" ? "good" : kind === "warn" ? "warn" : kind === "bad" ? "bad" : "muted";
+      return `<span class="pill ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function computeDomainCriteriaWeightSum(domain){
+      const criteria = domain?.criteria || {};
+      const weights = Object.values(criteria).map(c => c?.weight ?? 0);
+      return sum(weights);
+    }
+
+    function computeDomainWeightSum(){
+      const domains = framework.domains || {};
+      return sum(Object.values(domains).map(d => d?.weight ?? 0));
+    }
+
+    function buildSignalIndex(){
+      const idx = new Map(); // signal -> { domains:Set, criteria:[{domain, criterionKey, weight, strategy}] }
+      const domains = framework.domains || {};
+      for (const [domainName, d] of Object.entries(domains)){
+        const criteria = d.criteria || {};
+        for (const [critKey, c] of Object.entries(criteria)){
+          const sig = c.signal;
+          if (!sig) continue;
+          if (!idx.has(sig)){
+            idx.set(sig, { domains: new Set(), criteria: [] });
+          }
+          idx.get(sig).domains.add(domainName);
+          idx.get(sig).criteria.push({
+            domain: domainName,
+            criterion: critKey,
+            criterion_weight: c.weight ?? null,
+            strategy: c.scoring?.strategy ?? "—"
+          });
+        }
+      }
+      return idx;
+    }
+
+    function isRequiredSignal(domain, signal){
+      const req = domain?.required_signals || [];
+      return req.includes(signal);
+    }
+
+    function matchesSearch(haystack, q){
+      if (!q) return true;
+      return haystack.toLowerCase().includes(q.toLowerCase());
+    }
+
+    // ----------------------------
+    // Scoring logic (illustrative)
+    // ----------------------------
+    function scoreCriterion(criterion, signalValue){
+      const scoring = criterion?.scoring || {};
+      const strategy = scoring.strategy;
+
+      // Default scores are on a 0..5 scale in this framework.
+      // When ratio-like strategies are used, we map 0..1 to 0..5.
+      const toScoreFromRatio = (r) => 5 * clamp(Number(r), 0, 1);
+
+      if (strategy === "ratio"){
+        if (signalValue === undefined || signalValue === null) return null;
+        return toScoreFromRatio(signalValue);
+      }
+
+      if (strategy === "invert_ratio"){
+        if (signalValue === undefined || signalValue === null) return null;
+        const r = clamp(Number(signalValue), 0, 1);
+        return 5 * (1 - r);
+      }
+
+      if (strategy === "boolean"){
+        if (signalValue === undefined || signalValue === null) return null;
+        const boolVal = (typeof signalValue === "boolean")
+          ? signalValue
+          : (String(signalValue).toLowerCase() === "true");
+        // Two boolean schema variants exist in the framework:
+        // 1) mapping: {"true": x, "false": y}
+        // 2) value_true / value_false
+        if (scoring.mapping){
+          const key = boolVal ? "true" : "false";
+          const mapped = scoring.mapping[key];
+          return (mapped === undefined) ? null : Number(mapped);
+        }
+        if (scoring.value_true !== undefined && scoring.value_false !== undefined){
+          return boolVal ? Number(scoring.value_true) : Number(scoring.value_false);
+        }
+        return null;
+      }
+
+      if (strategy === "enum"){
+        if (signalValue === undefined || signalValue === null) return null;
+        const key = String(signalValue);
+        const mapping = scoring.mapping || {};
+        const mapped = mapping[key];
+        return (mapped === undefined) ? null : Number(mapped);
+      }
+
+      if (strategy === "threshold"){
+        if (signalValue === undefined || signalValue === null) return null;
+        const x = Number(signalValue);
+        const thresholds = scoring.thresholds || [];
+        // Supports either "min" thresholds (>=) or "max" thresholds (<=)
+        const hasMin = thresholds.some(t => t.min !== undefined);
+        const hasMax = thresholds.some(t => t.max !== undefined);
+
+        if (hasMin){
+          const sorted = [...thresholds].sort((a,b)=>(b.min ?? -Infinity)-(a.min ?? -Infinity));
+          for (const t of sorted){
+            if (t.min !== undefined && x >= t.min) return Number(t.score);
+          }
+        }
+        if (hasMax){
+          const sorted = [...thresholds].sort((a,b)=>(a.max ?? Infinity)-(b.max ?? Infinity));
+          for (const t of sorted){
+            if (t.max !== undefined && x <= t.max) return Number(t.score);
+          }
+        }
+        if (scoring.default?.score !== undefined) return Number(scoring.default.score);
+        return null;
+      }
+
+      // Unknown strategy
+      return null;
+    }
+
+    function simulateScores(signalPayload){
+      const domains = framework.domains || {};
+      const perDomain = [];
+      let totalWeight = 0;
+      let totalContribution = 0;
+
+      for (const [domainName, d] of Object.entries(domains)){
+        const domainWeight = Number(d.weight ?? 0);
+        totalWeight += domainWeight;
+
+        const criteria = d.criteria || {};
+        let critWeightSum = 0;
+        let critWeightedScoreSum = 0;
+        const critRows = [];
+
+        for (const [critKey, c] of Object.entries(criteria)){
+          const w = Number(c.weight ?? 0);
+          const sig = c.signal;
+          const val = sig ? signalPayload[sig] : undefined;
+          const s = scoreCriterion(c, val); // 0..5 or null
+          const used = (s !== null);
+
+          critWeightSum += w;
+          if (used) critWeightedScoreSum += w * s;
+
+          critRows.push({
+            criterion: critKey,
+            signal: sig,
+            weight: w,
+            strategy: c.scoring?.strategy ?? "—",
+            value: val,
+            score: s
+          });
+        }
+
+        const domainScore = (critWeightSum > 0)
+          ? (critWeightedScoreSum / critWeightSum)
+          : null;
+
+        // Contribution to 0..1 readiness is domain_weight * (domain_score/5)
+        const contribution = (domainScore === null) ? 0 : domainWeight * (domainScore / 5);
+        totalContribution += contribution;
+
+        perDomain.push({
+          domain: domainName,
+          domain_weight: domainWeight,
+          criteria_weight_sum: critWeightSum,
+          domain_score: domainScore, // 0..5
+          contribution, // 0..domain_weight
+          criteria: critRows
+        });
+      }
+
+      const readinessRatio = (totalWeight > 0) ? (totalContribution / totalWeight) : 0; // 0..1
+      return {
+        total_weight: totalWeight,
+        readiness_ratio: readinessRatio,
+        readiness_percent: readinessRatio * 100,
+        overall_score_0_5: readinessRatio * 5,
+        domains: perDomain
+      };
+    }
+
+    // ----------------------------
+    // Rendering
+    // ----------------------------
+    function renderMeta(){
+      $("pillVersion").textContent = framework.version || "v—";
+      $("metaDesc").textContent = framework.meta?.description || "";
+
+      const badges = [];
+      badges.push(`<span class="badge">Scoring: <b class="mono">${escapeHtml(framework.meta?.scoring_strategy ?? "—")}</b></span>`);
+      badges.push(`<span class="badge">Target total weight: <b class="mono">${escapeHtml(String(framework.meta?.total_weight_target ?? "—"))}</b></span>`);
+      badges.push(`<span class="badge">Signal protocol: <b class="mono">${escapeHtml(String(framework.meta?.signal_protocol_version ?? "—"))}</b></span>`);
+      badges.push(`<span class="badge">Domains: <b class="mono">${Object.keys(framework.domains || {}).length}</b></span>`);
+      badges.push(`<span class="badge">Execution contexts: <b class="mono">${Object.keys(framework.execution_contexts || {}).length}</b></span>`);
+      $("metaBadges").innerHTML = badges.join("");
+    }
+
+    function renderKpis(){
+      const domainCount = Object.keys(framework.domains || {}).length;
+      const signalIndex = buildSignalIndex();
+      const signalCount = signalIndex.size;
+
+      const domainWeightSum = computeDomainWeightSum();
+      const target = Number(framework.meta?.total_weight_target ?? 1.0);
+      const delta = Math.abs(domainWeightSum - target);
+
+      let status = "good";
+      let label = "OK";
+      if (delta > 1e-6 && delta <= 0.05){ status = "warn"; label = "Review"; }
+      if (delta > 0.05){ status = "bad"; label = "Mismatch"; }
+
+      const kpis = [
+        {
+          label: "Domains",
+          value: domainCount
+        },
+        {
+          label: "Unique signals referenced",
+          value: signalCount
+        },
+        {
+          label: "Domain weight sum vs target",
+          value: `${fmt(domainWeightSum, 3)} / ${fmt(target, 3)}`
+        }
+      ];
+
+      $("kpis").innerHTML = kpis.map((k, i) => `
+        <div class="kpi-card">
+          <div class="label">${escapeHtml(k.label)}</div>
+          <div class="value">${escapeHtml(String(k.value))}</div>
+          ${i === 2 ? `<div style="margin-top:8px;">${pillForStatus(status, label)}</div>` : ``}
+        </div>
+      `).join("");
+    }
+
+    function renderDomains(){
+      const q = $("search").value.trim();
+      const onlyReq = $("onlyRequired").checked;
+      const compact = $("compactMode").checked;
+
+      const domains = framework.domains || {};
+      const domainWeightSum = computeDomainWeightSum();
+      const target = Number(framework.meta?.total_weight_target ?? 1.0);
+      const domainWeightPill =
+        (Math.abs(domainWeightSum - target) < 1e-6)
+          ? pillForStatus("good", "Domain weights normalized")
+          : pillForStatus(Math.abs(domainWeightSum - target) <= 0.05 ? "warn" : "bad", `Domain weights sum = ${fmt(domainWeightSum,3)} (target ${fmt(target,3)})`);
+
+      const header = `
+        <div class="section">
+          <h3>Overview</h3>
+          <div class="small">
+            ${domainWeightPill}
+            <div style="margin-top:8px;">
+              Each domain contains criteria that emit signal scores (0..5) under a declared execution context.
+              Criteria weights are validated per domain to surface normalization gaps.
+            </div>
+          </div>
+        </div>
+      `;
+
+      const list = [];
+      for (const [domainName, d] of Object.entries(domains)){
+        const criteria = d.criteria || {};
+        const criteriaWeightSum = computeDomainCriteriaWeightSum(d);
+        const weightOk = Math.abs(criteriaWeightSum - 1.0) < 1e-6;
+
+        let weightPill = pillForStatus(weightOk ? "good" : (Math.abs(criteriaWeightSum-1.0) <= 0.1 ? "warn" : "bad"),
+          `Criteria weights sum: ${fmt(criteriaWeightSum,3)}`
+        );
+
+        const requiredSignals = d.required_signals || [];
+        const requiredBlock = requiredSignals.length
+          ? `<div class="chips">${requiredSignals.map(s => `<span class="chip mono" data-signal="${escapeHtml(s)}" title="Click to filter by this signal">${escapeHtml(s)}</span>`).join("")}</div>`
+          : `<div class="small">No required signals declared.</div>`;
+
+        // Determine if domain matches search / filters
+        const domainHay = [
+          domainName,
+          d.description || "",
+          d.execution_context || "",
+          ...requiredSignals,
+          ...Object.keys(criteria),
+          ...Object.values(criteria).map(c => c.signal || ""),
+          ...Object.values(criteria).map(c => c.scoring?.strategy || "")
+        ].join(" ").toLowerCase();
+
+        if (!matchesSearch(domainHay, q)) continue;
+
+        // If onlyRequired: include only if at least one criterion signal is in required_signals
+        if (onlyReq){
+          const anyReq = Object.values(criteria).some(c => requiredSignals.includes(c.signal));
+          if (!anyReq) continue;
+        }
+
+        const criteriaRows = Object.entries(criteria).map(([critKey, c]) => {
+          const strat = c.scoring?.strategy ?? "—";
+          const sig = c.signal ?? "—";
+          const expl = c.scoring?.explanation ? `<div class="small">${escapeHtml(c.scoring.explanation)}</div>` : "";
+          const scoringDetails = compact ? "" : renderScoringDetails(c.scoring);
+
+          const reqTag = isRequiredSignal(d, sig) ? `<span class="pill good">Required</span>` : `<span class="pill muted">Optional</span>`;
+          const sigChip = `<span class="chip mono" data-signal="${escapeHtml(sig)}" title="Click to filter by this signal">${escapeHtml(sig)}</span>`;
+
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(critKey)}</td>
+              <td>${fmt(Number(c.weight ?? 0), 3)}</td>
+              <td>${sig === "—" ? "—" : sigChip} <div style="margin-top:6px;">${reqTag}</div></td>
+              <td class="mono">${escapeHtml(strat)}</td>
+              <td>
+                ${expl}
+                ${scoringDetails}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        const configExtras = [];
+        if (d.schema_target_config) configExtras.push(`<span class="pill muted">schema_target_config: <span class="mono">${escapeHtml(d.schema_target_config)}</span></span>`);
+        if (d.schema_expectation_config) configExtras.push(`<span class="pill muted">schema_expectation_config: <span class="mono">${escapeHtml(d.schema_expectation_config)}</span></span>`);
+        const extrasHtml = configExtras.length ? `<div class="chips" style="margin-top:8px;">${configExtras.join("")}</div>` : "";
+
+        list.push(`
+          <details class="card" data-domain="${escapeHtml(domainName)}">
+            <summary>
+              <div class="sum-left">
+                <div class="sum-title">${escapeHtml(domainName)}</div>
+                <div class="sum-desc">${escapeHtml(d.description || "")}</div>
+              </div>
+              <div class="sum-right">
+                <span class="pill muted">Context: <span class="mono">${escapeHtml(d.execution_context || "—")}</span></span>
+                <span class="pill muted">Weight: <span class="mono">${fmt(Number(d.weight ?? 0), 3)}</span></span>
+                ${weightPill}
+              </div>
+            </summary>
+            <div class="card-body">
+              <div class="row">
+                <div class="section">
+                  <h3>Required signals</h3>
+                  ${requiredBlock}
+                </div>
+                <div class="section">
+                  <h3>Criteria</h3>
+                  <div class="small">Criterion scores are on a 0..5 scale. Criteria weights should generally sum to 1.0 per domain.</div>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Criterion</th>
+                        <th>Weight</th>
+                        <th>Signal</th>
+                        <th>Strategy</th>
+                        <th>Scoring details</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${criteriaRows}
+                    </tbody>
+                  </table>
+                  ${extrasHtml}
+                </div>
+              </div>
+            </div>
+          </details>
+        `);
+      }
+
+      $("tab_domains").innerHTML = `
+        ${header}
+        <div class="list">${list.length ? list.join("") : `<div class="small">No results for the current filters.</div>`}</div>
+      `;
+
+      // Wire signal chips (click to filter search)
+      $("tab_domains").querySelectorAll("[data-signal]").forEach(el => {
+        el.addEventListener("click", () => {
+          $("search").value = el.getAttribute("data-signal");
+          renderAll();
+          toast("Filtered by signal.");
+        });
+      });
+    }
+
+    function renderScoringDetails(scoring){
+      if (!scoring || !scoring.strategy) return "";
+      const strat = scoring.strategy;
+
+      if (strat === "enum"){
+        const mapping = scoring.mapping || {};
+        const rows = Object.entries(mapping).map(([k,v]) => `<span class="pill muted"><span class="mono">${escapeHtml(k)}</span> → <span class="mono">${fmt(Number(v),2)}</span></span>`).join(" ");
+        return `<div style="margin-top:6px;" class="chips">${rows || `<span class="small">No mapping provided.</span>`}</div>`;
+      }
+
+      if (strat === "threshold"){
+        const th = scoring.thresholds || [];
+        const blocks = th.map(t => {
+          const cond = (t.min !== undefined) ? `min ≥ ${t.min}` : (t.max !== undefined) ? `max ≤ ${t.max}` : "threshold";
+          return `<span class="pill muted"><span class="mono">${escapeHtml(cond)}</span> → <span class="mono">${fmt(Number(t.score),2)}</span></span>`;
+        }).join(" ");
+        const def = (scoring.default?.score !== undefined) ? `<span class="pill muted">default → <span class="mono">${fmt(Number(scoring.default.score),2)}</span></span>` : "";
+        return `<div style="margin-top:6px;" class="chips">${blocks} ${def}</div>`;
+      }
+
+      if (strat === "boolean"){
+        if (scoring.mapping){
+          return `<div style="margin-top:6px;" class="chips">
+            <span class="pill muted">true → <span class="mono">${fmt(Number(scoring.mapping["true"]),2)}</span></span>
+            <span class="pill muted">false → <span class="mono">${fmt(Number(scoring.mapping["false"]),2)}</span></span>
+          </div>`;
+        }
+        if (scoring.value_true !== undefined && scoring.value_false !== undefined){
+          return `<div style="margin-top:6px;" class="chips">
+            <span class="pill muted">true → <span class="mono">${fmt(Number(scoring.value_true),2)}</span></span>
+            <span class="pill muted">false → <span class="mono">${fmt(Number(scoring.value_false),2)}</span></span>
+          </div>`;
+        }
+        return "";
+      }
+
+      if (strat === "ratio"){
+        return `<div class="small" style="margin-top:6px;">Interprets signal value as <span class="mono">0..1</span> and scales to <span class="mono">0..5</span>.</div>`;
+      }
+
+      if (strat === "invert_ratio"){
+        return `<div class="small" style="margin-top:6px;">Interprets signal value as <span class="mono">0..1</span> and scores <span class="mono">5 × (1 - value)</span>.</div>`;
+      }
+
+      return "";
+    }
+
+    function renderSignals(){
+      const q = $("search").value.trim();
+      const onlyReq = $("onlyRequired").checked;
+
+      const idx = buildSignalIndex();
+      const domains = framework.domains || {};
+
+      // Build required signals set if filter enabled
+      const requiredSet = new Set();
+      if (onlyReq){
+        for (const d of Object.values(domains)){
+          (d.required_signals || []).forEach(s => requiredSet.add(s));
+        }
+      }
+
+      const items = [];
+      for (const [signal, info] of [...idx.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){
+        if (onlyReq && !requiredSet.has(signal)) continue;
+
+        const hay = [
+          signal,
+          ...[...info.domains],
+          ...info.criteria.map(c => c.criterion),
+          ...info.criteria.map(c => c.strategy)
+        ].join(" ").toLowerCase();
+
+        if (!matchesSearch(hay, q)) continue;
+
+        const rows = info.criteria.map(c => `
+          <tr>
+            <td>${escapeHtml(c.domain)}</td>
+            <td class="mono">${escapeHtml(c.criterion)}</td>
+            <td class="mono">${escapeHtml(signal)}</td>
+            <td>${fmt(Number(c.criterion_weight ?? 0), 3)}</td>
+            <td class="mono">${escapeHtml(c.strategy)}</td>
+          </tr>
+        `).join("");
+
+        items.push(`
+          <details class="card">
+            <summary>
+              <div class="sum-left">
+                <div class="sum-title mono">${escapeHtml(signal)}</div>
+                <div class="sum-desc">Referenced in ${info.criteria.length} criterion/criteria across ${info.domains.size} domain(s).</div>
+              </div>
+              <div class="sum-right">
+                <span class="pill muted">Domains: <span class="mono">${info.domains.size}</span></span>
+                <span class="pill muted">Criteria: <span class="mono">${info.criteria.length}</span></span>
+              </div>
+            </summary>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Domain</th>
+                    <th>Criterion</th>
+                    <th>Signal</th>
+                    <th>Criterion weight</th>
+                    <th>Strategy</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+              <div class="small" style="margin-top:10px;">
+                Tip: click a signal chip in the Domains view to jump here via search.
+              </div>
+            </div>
+          </details>
+        `);
+      }
+
+      $("tab_signals").innerHTML = `
+        <div class="section">
+          <h3>Signals index</h3>
+          <div class="small">A cross-cutting view of all signals referenced by the framework (domain → criteria → scoring strategy).</div>
+        </div>
+        <div class="list">${items.length ? items.join("") : `<div class="small">No results for the current filters.</div>`}</div>
+      `;
+    }
+
+    function renderContexts(){
+      const q = $("search").value.trim();
+      const ctx = framework.execution_contexts || {};
+      const domains = framework.domains || {};
+
+      const domainByContext = {};
+      for (const [dn, d] of Object.entries(domains)){
+        const c = d.execution_context || "—";
+        if (!domainByContext[c]) domainByContext[c] = [];
+        domainByContext[c].push(dn);
+      }
+
+      const cards = [];
+      for (const [ctxName, def] of Object.entries(ctx)){
+        const hay = [ctxName, ...(def.collectors||[]), ...(domainByContext[ctxName]||[])].join(" ").toLowerCase();
+        if (!matchesSearch(hay, q)) continue;
+
+        cards.push(`
+          <details class="card" open>
+            <summary>
+              <div class="sum-left">
+                <div class="sum-title mono">${escapeHtml(ctxName)}</div>
+                <div class="sum-desc">Collectors: ${(def.collectors||[]).map(c=>`<span class="mono">${escapeHtml(c)}</span>`).join(", ") || "—"}</div>
+              </div>
+              <div class="sum-right">
+                <span class="pill muted">Domains: <span class="mono">${(domainByContext[ctxName]||[]).length}</span></span>
+              </div>
+            </summary>
+            <div class="card-body">
+              <div class="row">
+                <div class="section">
+                  <h3>Collectors</h3>
+                  <div class="chips">
+                    ${(def.collectors||[]).map(c => `<span class="pill muted"><span class="mono">${escapeHtml(c)}</span></span>`).join("") || `<span class="small">—</span>`}
+                  </div>
+                </div>
+                <div class="section">
+                  <h3>Domains using this context</h3>
+                  <div class="chips">
+                    ${(domainByContext[ctxName]||[]).map(dn => `<span class="pill muted">${escapeHtml(dn)}</span>`).join("") || `<span class="small">No domains mapped to this context.</span>`}
+                  </div>
+                </div>
+              </div>
+              <div class="small" style="margin-top:10px;">
+                Execution contexts define which collectors run (static scanner, agent browser, schema collectors) to compute the signals consumed by criteria scoring.
+              </div>
+            </div>
+          </details>
+        `);
+      }
+
+      $("tab_contexts").innerHTML = `
+        <div class="section">
+          <h3>Execution contexts</h3>
+          <div class="small">Operational separation for domain-isolated execution (static scan, agent browsing, schema scan, hybrid).</div>
+        </div>
+        <div class="list">${cards.length ? cards.join("") : `<div class="small">No results for the current filters.</div>`}</div>
+      `;
+    }
+
+    function renderJsonTab(){
+      const q = $("search").value.trim();
+      const text = JSON.stringify(framework, null, 2);
+      const filteredHint = q ? `Search is active (does not filter JSON display).` : `Copy/paste for governance and version control.`;
+
+      $("tab_json").innerHTML = `
+        <div class="section">
+          <h3>Framework JSON (current)</h3>
+          <div class="small">${escapeHtml(filteredHint)}</div>
+          <div class="controls" style="margin-top:10px;">
+            <button class="btn" id="copyJson">Copy JSON</button>
+            <button class="btn" id="downloadJson">Download JSON</button>
+          </div>
+          <div style="margin-top:10px;">
+            <textarea class="textarea" readonly spellcheck="false" id="readonlyJson"></textarea>
+          </div>
+        </div>
+      `;
+      $("readonlyJson").value = text;
+
+      $("copyJson").onclick = async () => {
+        await navigator.clipboard.writeText(text);
+        toast("Framework JSON copied.");
+      };
+      $("downloadJson").onclick = () => downloadAsFile(`agentic-commerce-framework-${framework.version || "v"}.json`, text, "application/json");
+    }
+
+    function renderAll(){
+      renderMeta();
+      renderKpis();
+      renderDomains();
+      renderSignals();
+      renderContexts();
+      renderJsonTab();
+
+      // Keep the right panel textarea in sync (framework editor)
+      $("frameworkInput").value = JSON.stringify(framework, null, 2);
+    }
+
+    // ----------------------------
+    // Download helper
+    // ----------------------------
+    function downloadAsFile(filename, content, mime){
+      const blob = new Blob([content], { type: mime || "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ----------------------------
+    // Tabs
+    // ----------------------------
+    function setTab(tab){
+      const tabButtons = document.querySelectorAll(".tab[data-tab]");
+      tabButtons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+
+      $("tab_domains").style.display = tab === "domains" ? "" : "none";
+      $("tab_signals").style.display = tab === "signals" ? "" : "none";
+      $("tab_contexts").style.display = tab === "contexts" ? "" : "none";
+      $("tab_json").style.display = tab === "json" ? "" : "none";
+    }
+
+    // ----------------------------
+    // Expand / Collapse
+    // ----------------------------
+    function setAllDetails(open){
+      const activeTab = document.querySelector('.tab[aria-selected="true"]')?.dataset?.tab || "domains";
+      const container =
+        activeTab === "domains" ? $("tab_domains")
+        : activeTab === "signals" ? $("tab_signals")
+        : activeTab === "contexts" ? $("tab_contexts")
+        : $("tab_json");
+
+      container.querySelectorAll("details.card").forEach(d => d.open = open);
+    }
+
+    // ----------------------------
+    // Simulator rendering
+    // ----------------------------
+    function renderSimOutput(result){
+      const overall = `
+        <div class="section">
+          <h3>Simulation results</h3>
+          <div class="chips">
+            <span class="pill muted">Overall score (0..5): <span class="mono">${fmt(result.overall_score_0_5, 2)}</span></span>
+            <span class="pill muted">Readiness (%): <span class="mono">${fmt(result.readiness_percent, 1)}</span></span>
+            <span class="pill muted">Domain weight sum: <span class="mono">${fmt(result.total_weight, 3)}</span></span>
+          </div>
+          <div class="small" style="margin-top:8px;">
+            Overall readiness is computed as the weighted sum of domain scores normalized to <span class="mono">0..1</span> via <span class="mono">domain_score/5</span>.
+            Domains with missing signal values contribute less (criteria without values are treated as “not scored” rather than penalized).
+          </div>
+        </div>
+      `;
+
+      const perDomainCards = result.domains.map(d => {
+        const score = (d.domain_score === null) ? "—" : fmt(d.domain_score, 2);
+        const coverage = (() => {
+          const total = d.criteria.length;
+          const scored = d.criteria.filter(x => x.score !== null).length;
+          return `${scored}/${total}`;
+        })();
+
+        const rows = d.criteria.map(c => `
+          <tr>
+            <td class="mono">${escapeHtml(c.criterion)}</td>
+            <td class="mono">${escapeHtml(c.signal || "—")}</td>
+            <td>${fmt(c.weight, 3)}</td>
+            <td class="mono">${escapeHtml(c.strategy)}</td>
+            <td class="mono">${c.value === undefined ? "—" : escapeHtml(typeof c.value === "object" ? JSON.stringify(c.value) : String(c.value))}</td>
+            <td class="mono">${c.score === null ? "—" : fmt(c.score, 2)}</td>
+          </tr>
+        `).join("");
+
+        return `
+          <details class="card">
+            <summary>
+              <div class="sum-left">
+                <div class="sum-title">${escapeHtml(d.domain)}</div>
+                <div class="sum-desc">Domain score: <span class="mono">${score}</span> · Coverage: <span class="mono">${coverage}</span></div>
+              </div>
+              <div class="sum-right">
+                <span class="pill muted">Weight: <span class="mono">${fmt(d.domain_weight, 3)}</span></span>
+                <span class="pill muted">Contribution: <span class="mono">${fmt(d.contribution, 3)}</span></span>
+              </div>
+            </summary>
+            <div class="card-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Criterion</th>
+                    <th>Signal</th>
+                    <th>Weight</th>
+                    <th>Strategy</th>
+                    <th>Value</th>
+                    <th>Score</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </details>
+        `;
+      }).join("");
+
+      $("simOutput").innerHTML = overall + `<div class="list" style="margin-top:10px;">${perDomainCards}</div>`;
+    }
+
+    // ----------------------------
+    // Event wiring
+    // ----------------------------
+    function wireEvents(){
+      // Tabs
+      document.querySelectorAll(".tab[data-tab]").forEach(btn => {
+        btn.addEventListener("click", () => setTab(btn.dataset.tab));
+      });
+
+      // Search / filters
+      ["search","onlyRequired","compactMode"].forEach(id => {
+        $(id).addEventListener("input", () => renderAll());
+        $(id).addEventListener("change", () => renderAll());
+      });
+
+      $("expandAll").addEventListener("click", ()=>setAllDetails(true));
+      $("collapseAll").addEventListener("click", ()=>setAllDetails(false));
+
+      // Simulator
+      $("runSim").addEventListener("click", () => {
+        let payload;
+        try {
+          payload = JSON.parse($("signalInput").value || "{}");
+        } catch (e) {
+          toast("Signal payload JSON is invalid.");
+          return;
+        }
+        const result = simulateScores(payload);
+        renderSimOutput(result);
+        toast("Simulation completed.");
+      });
+
+      $("clearSim").addEventListener("click", () => {
+        $("simOutput").innerHTML = "";
+        toast("Cleared simulation output.");
+      });
+
+      $("copyExample").addEventListener("click", async () => {
+        await navigator.clipboard.writeText($("signalInput").value);
+        toast("Example payload copied.");
+      });
+
+      // Framework load/reset/download
+      $("loadFramework").addEventListener("click", () => {
+        try {
+          const next = JSON.parse($("frameworkInput").value || "{}");
+          // Minimal validation
+          if (!next || typeof next !== "object" || !next.domains) {
+            toast("Invalid framework: missing 'domains'.");
+            return;
+          }
+          framework = next;
+          renderAll();
+          toast("Framework loaded.");
+        } catch (e) {
+          toast("Framework JSON is invalid.");
+        }
+      });
+
+      $("resetFramework").addEventListener("click", () => {
+        framework = structuredClone(DEFAULT_FRAMEWORK);
+        renderAll();
+        toast("Reset to default v2.2.");
+      });
+
+      $("downloadFramework").addEventListener("click", () => {
+        const text = JSON.stringify(framework, null, 2);
+        downloadAsFile(`agentic-commerce-framework-${framework.version || "v"}.json`, text, "application/json");
+      });
+    }
+
+    // ----------------------------
+    // Init
+    // ----------------------------
+    (function init(){
+      wireEvents();
+      renderAll();
+      setTab("domains");
+    })();
+  </script>
+
+  <!--
+    Usage:
+    1) Save this file as: agentic-commerce-framework.html
+    2) Open directly in a browser, or serve with any static server.
+    3) Use "Load / replace framework JSON" to switch versions without editing the code.
+  -->
+</body>
+</html>
